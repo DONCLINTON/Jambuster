@@ -5,6 +5,7 @@ import {
   MapPin, Menu, ShieldCheck, Sparkles, Users, X, Zap
 } from 'lucide-react'
 import { supabase, supabaseConfigured } from './lib/supabase'
+import MapGpsTest from './MapGpsTest'
 
 function Header({ session, onAuth }) {
   const [menuOpen, setMenuOpen] = useState(false)
@@ -13,6 +14,7 @@ function Header({ session, onAuth }) {
     <nav className={menuOpen ? 'nav-links open' : 'nav-links'}>
       <a href="/#how-it-works" onClick={() => setMenuOpen(false)}>How it works</a>
       <a href="/#safety" onClick={() => setMenuOpen(false)}>Safety</a>
+      <Link to="/map-test" onClick={() => setMenuOpen(false)}>Map & GPS</Link>
       {session ? <Link to="/dashboard" onClick={() => setMenuOpen(false)}>Dashboard</Link> : <button className="nav-login" onClick={() => { onAuth('login'); setMenuOpen(false) }}>Log in</button>}
       {!session && <button className="button button-small" onClick={() => { onAuth('signup'); setMenuOpen(false) }}>Get started <ArrowRight size={15}/></button>}
     </nav>
@@ -165,6 +167,7 @@ export default function App() {
     <Routes>
       <Route path="/" element={<Landing onAuth={openAuth}/>}/>
       <Route path="/dashboard" element={<Dashboard session={session} onAuth={openAuth}/>}/>
+      <Route path="/map-test" element={<MapGpsTest/>}/>
       <Route path="*" element={<div className="simple-page"><div className="simple-card"><CircleHelp/><h2>Page not found</h2><Link className="text-link" to="/">Return home</Link></div></div>}/>
     </Routes>
     <AuthModal mode={authMode} onClose={() => setAuthMode(null)} onMode={setAuthMode}/>
