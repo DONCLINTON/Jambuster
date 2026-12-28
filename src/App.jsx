@@ -83,48 +83,55 @@ function AuthModal({ mode, onClose, onMode }) {
 
 function Landing({ onAuth }) {
   return <>
-    <main>
-      <section className="hero section-wrap">
-        <div className="hero-copy">
-          <div className="pill"><span className="live-dot"></span> A smarter way through traffic</div>
-          <h1>Don't let traffic<br/><span>hold you back.</span></h1>
-          <p className="hero-lead">You have somewhere to be. JAM BUSTER coordinates a motorcycle ride for you while a professional driver takes your car to the same destination.</p>
-          <div className="hero-actions"><button className="button" onClick={() => onAuth('signup')}>Request Jam Rescue <ArrowRight size={18}/></button><a className="text-link" href="#how-it-works">See how it works <ArrowRight size={16}/></a></div>
-          <div className="hero-proof"><div className="avatar-stack"><span>C</span><span>R</span><span>D</span></div><span>One request. Two coordinated journeys.</span></div>
-        </div>
-        <div className="hero-visual">
-          <div className="visual-glow"></div>
-          <div className="route-card">
-            <div className="route-top"><span className="route-label"><span className="live-dot"></span> RESCUE IN PROGRESS</span><span className="route-id">#JB-0001</span></div>
-            <div className="route-map">
-              <div className="map-grid"></div><div className="map-road road-one"></div><div className="map-road road-two"></div>
-              <div className="map-path"></div><span className="map-pin start"><MapPin size={17} fill="currentColor"/></span><span className="map-pin finish"><MapPin size={17} fill="currentColor"/></span>
-              <span className="map-vehicle bike-pin"><Bike size={19}/></span><span className="map-vehicle car-pin"><CarFront size={19}/></span>
-              <span className="map-caption pickup">PICKUP</span><span className="map-caption destination">DESTINATION</span>
-            </div>
-            <div className="journey-row"><span className="journey-icon bike-bg"><Bike size={19}/></span><div><strong>Your motorcycle ride</strong><small>Passenger journey</small></div><span className="journey-status">On route</span></div>
-            <div className="journey-row"><span className="journey-icon car-bg"><CarFront size={19}/></span><div><strong>Your car delivery</strong><small>Vehicle journey</small></div><span className="journey-status status-muted">On route</span></div>
-            <div className="route-foot"><ShieldCheck size={15}/> Two journeys. One destination. Your peace of mind.</div>
+    <main className="home-redesign">
+      <section className="hero-v2 section-wrap">
+        <div className="hero-v2-copy">
+          <div className="pill"><span className="live-dot"></span> THREE SERVICES. ONE SMARTER WAY TO MOVE.</div>
+          <h1>Move yourself.<br/><span>Move your car.</span><br/>Move smarter.</h1>
+          <p className="hero-v2-lead">Whether you need a professional to drive your car, a boda to get you there, or both services working together, JAM BUSTER puts your next move in motion.</p>
+          <div className="hero-v2-actions">
+            <button className="button" onClick={() => onAuth('signup')}>Get started <ArrowRight size={18}/></button>
+            <a className="text-link" href="#services">Explore services <ArrowRight size={16}/></a>
           </div>
-          <div className="floating-note"><span className="note-icon"><Clock3 size={18}/></span><span><strong>Keep moving</strong><small>While your car follows</small></span></div>
+          <div className="hero-v2-trust"><ShieldCheck size={17}/><span>Provider verification and clear trip records are part of the plan.</span></div>
+        </div>
+        <div className="hero-v2-art" aria-label="Illustration of JAM BUSTER's three transport services">
+          <div className="hero-orbit orbit-one"></div><div className="hero-orbit orbit-two"></div>
+          <div className="hero-art-label"><span className="live-dot"></span> YOUR CITY. YOUR CHOICE.</div>
+          <div className="hero-map-card">
+            <div className="hero-map-head"><span>KAMPALA · MOBILITY NETWORK</span><span className="map-live">● READY TO MOVE</span></div>
+            <div className="hero-map-scene">
+              <div className="city-grid"></div><div className="city-road city-road-a"></div><div className="city-road city-road-b"></div><div className="city-road city-road-c"></div>
+              <div className="route-line route-line-a"></div><div className="route-line route-line-b"></div>
+              <span className="city-pin pin-a"><MapPin size={19} fill="currentColor"/></span><span className="city-pin pin-b"><MapPin size={19} fill="currentColor"/></span>
+              <span className="city-transport transport-bike"><Bike size={21}/></span><span className="city-transport transport-car"><CarFront size={21}/></span><span className="city-transport transport-driver"><Users size={19}/></span>
+              <span className="map-place place-a">PICKUP</span><span className="map-place place-b">DESTINATION</span>
+            </div>
+            <div className="hero-map-foot"><span><i className="legend-dot orange-dot"></i> Boda ride</span><span><i className="legend-dot blue-dot"></i> Driver service</span><span><i className="legend-dot green-dot"></i> Combined</span></div>
+          </div>
+          <div className="hero-float float-top"><span className="float-icon"><Bike size={17}/></span><span><strong>Boda hailing</strong><small>Ride across town</small></span></div>
+          <div className="hero-float float-bottom"><span className="float-icon"><CarFront size={17}/></span><span><strong>Professional driver</strong><small>Your car, driven for you</small></span></div>
+          <div className="hero-v2-stamp"><strong>3</strong><span>ways to<br/>move</span></div>
         </div>
       </section>
 
-      <section className="stats-strip"><div><strong>01</strong><span>Simple request</span></div><div><strong>02</strong><span>Two professionals</span></div><div><strong>02</strong><span>Coordinated journeys</span></div><div><strong>01</strong><span>Shared destination</span></div></section>
-
-      <section className="section-wrap how-section" id="how-it-works">
-        <div className="section-heading"><div className="eyebrow">HOW JAM BUSTER WORKS</div><h2>One destination.<br/><span>Two ways to get there.</span></h2><p>We coordinate the movement of you and your vehicle, so you don't have to choose between getting there and keeping your car with you.</p></div>
-        <div className="steps-grid">
-          <article className="step-card"><span className="step-number">01</span><div className="step-icon"><MapPin/></div><h3>Request a rescue</h3><p>Enter where you are and where you need to go. Your destination guides both journeys.</p></article>
-          <article className="step-card"><span className="step-number">02</span><div className="step-icon"><Users/></div><h3>Meet your team</h3><p>A motorcycle rider and a vetted professional driver meet you at your vehicle.</p></article>
-          <article className="step-card"><span className="step-number">03</span><div className="step-icon"><Zap/></div><h3>Move in parallel</h3><p>You ride ahead on the motorcycle while your car is driven separately to the destination.</p></article>
-          <article className="step-card"><span className="step-number">04</span><div className="step-icon"><Check/></div><h3>Confirm delivery</h3><p>Confirm your arrival and then verify that your vehicle has been safely delivered.</p></article>
+      <section className="services-v2 section-wrap" id="services">
+        <div className="services-v2-heading"><div><div className="eyebrow">ONE PLATFORM. THREE SERVICES.</div><h2>Choose what you<br/><span>need today.</span></h2></div><p>Different journeys call for different solutions. Choose a service and JAM BUSTER will guide you through the request.</p></div>
+        <div className="service-cards-v2">
+          <article className="service-card-v2 service-driver"><div className="service-card-top"><span className="service-icon-v2"><CarFront size={25}/></span><span className="service-index">01 / DRIVER</span></div><h3>Hire a professional driver</h3><p>Need someone to drive your car? A verified professional comes to you, takes custody of your vehicle and drives it to your destination.</p><ul><li><Check size={15}/> Driver comes to your pickup</li><li><Check size={15}/> Your car goes to your destination</li><li><Check size={15}/> You arrange your own transport</li></ul><button className="service-link-v2" onClick={() => onAuth('signup')}>Request a driver <ArrowRight size={17}/></button></article>
+          <article className="service-card-v2 service-boda"><div className="service-card-top"><span className="service-icon-v2"><Bike size={25}/></span><span className="service-index">02 / BODA</span></div><h3>Hail a boda</h3><p>Get a motorcycle ride when you need to move through the city. Request a rider and follow the trip from pickup to destination.</p><ul><li><Check size={15}/> Request pickup and destination</li><li><Check size={15}/> Get matched with an available rider</li><li><Check size={15}/> Follow your ride</li></ul><button className="service-link-v2" onClick={() => onAuth('signup')}>Book a boda <ArrowRight size={17}/></button></article>
+          <article className="service-card-v2 service-combined"><div className="service-card-top"><span className="service-icon-v2"><Route size={25}/></span><span className="service-index">03 / COMBINED</span></div><h3>Combine both services</h3><p>Need a driver for your car and a boda connection? Coordinate the services through one request, with each journey tracked separately.</p><ul><li><Check size={15}/> Coordinate driver and boda</li><li><Check size={15}/> Separate journeys, one booking</li><li><Check size={15}/> Clear progress for each service</li></ul><button className="service-link-v2" onClick={() => onAuth('signup')}>Start combined request <ArrowRight size={17}/></button></article>
         </div>
       </section>
 
-      <section className="safety-section" id="safety"><div className="section-wrap safety-inner"><div><div className="eyebrow">BUILT AROUND TRUST</div><h2>Your car matters.<br/><span>Your safety matters more.</span></h2><p>JAM BUSTER is being designed around verified service providers, clear vehicle handovers and a record of every important trip event.</p></div><div className="safety-points"><div><ShieldCheck/><span><strong>Provider verification</strong><small>Rider and professional driver approval.</small></span></div><div><CarFront/><span><strong>Vehicle handover record</strong><small>Documented condition and key transfer.</small></span></div><div><MapPin/><span><strong>Journey visibility</strong><small>Separate tracking for both journeys.</small></span></div></div></div></section>
+      <section className="how-v2" id="how-it-works"><div className="section-wrap">
+        <div className="section-heading"><div className="eyebrow">SIMPLE FROM THE START</div><h2>One account.<br/><span>Three ways to get moving.</span></h2><p>Choose a service, enter your trip details and follow the steps in your booking.</p></div>
+        <div className="how-v2-grid"><article><span>01</span><MapPin/><h3>Choose your service</h3><p>Select a professional driver, a boda ride or a combined request.</p></article><article><span>02</span><Users/><h3>Get connected</h3><p>Your request is matched with available providers who meet the service requirements.</p></article><article><span>03</span><Navigation/><h3>Follow your trip</h3><p>See the important stages of your journey and confirm when the service is complete.</p></article></div>
+      </div></section>
 
-      <section className="cta-section section-wrap"><div className="cta-box"><div><div className="eyebrow">GET READY TO MOVE</div><h2>Traffic shouldn't decide<br/>when you arrive.</h2><p>Be among the first to experience a different way through the jam.</p></div><button className="button button-light" onClick={() => onAuth('signup')}>Create your account <ArrowRight size={18}/></button></div></section>
+      <section className="trust-v2 section-wrap" id="safety"><div className="trust-v2-copy"><div className="eyebrow">TRUST IS NOT AN AFTERTHOUGHT</div><h2>Move with more<br/><span>clarity and confidence.</span></h2><p>JAM BUSTER is being built with provider checks, trip visibility and clear records for the moments that matter.</p><button className="text-link" onClick={() => onAuth('signup')}>Create your account <ArrowRight size={16}/></button></div><div className="trust-v2-list"><div><ShieldCheck/><span><strong>Provider document review</strong><small>Identity and permit information reviewed before eligible providers are activated.</small></span></div><div><CarFront/><span><strong>Vehicle handover records</strong><small>Capture vehicle condition and key handover for professional driver trips.</small></span></div><div><MapPin/><span><strong>Trip visibility</strong><small>Location sharing is designed around active, authorised services.</small></span></div></div></section>
+
+      <section className="closing-v2 section-wrap"><div className="closing-v2-box"><div><div className="eyebrow">YOUR NEXT MOVE STARTS HERE</div><h2>Whatever the journey,<br/>there's a smarter way.</h2><p>Join JAM BUSTER and choose the service that fits your trip.</p></div><button className="button button-light" onClick={() => onAuth('signup')}>Get started <ArrowRight size={18}/></button></div></section>
     </main>
     <footer className="footer"><Link to="/" className="brand"><span className="brand-mark"><Zap size={18} fill="currentColor"/></span><span>JAM<span className="brand-accent">BUSTER</span></span></Link><span>© {new Date().getFullYear()} JAM BUSTER. Move smarter.</span></footer>
   </>
