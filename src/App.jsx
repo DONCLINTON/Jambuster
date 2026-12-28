@@ -6,6 +6,7 @@ import {
 } from 'lucide-react'
 import { supabase, supabaseConfigured } from './lib/supabase'
 import MapGpsTest from './MapGpsTest'
+import ProviderVerification from './ProviderVerification'
 
 function Header({ session, onAuth }) {
   const [menuOpen, setMenuOpen] = useState(false)
@@ -125,7 +126,7 @@ function Landing({ onAuth }) {
 
       <section className="cta-section section-wrap"><div className="cta-box"><div><div className="eyebrow">GET READY TO MOVE</div><h2>Traffic shouldn't decide<br/>when you arrive.</h2><p>Be among the first to experience a different way through the jam.</p></div><button className="button button-light" onClick={() => onAuth('signup')}>Create your account <ArrowRight size={18}/></button></div></section>
     </main>
-    <footer className="footer"><Link to="/" className="brand"><span className="brand-mark"><Zap size={18} fill="currentColor"/></span><span>JAM<span className="brand-accent">BUSTER</span></span></Link><span>© {new Date().getFullYear()} JAM BUSTER. Move smarter.</span><span>Built for Uganda 🇺🇬</span></footer>
+    <footer className="footer"><Link to="/" className="brand"><span className="brand-mark"><Zap size={18} fill="currentColor"/></span><span>JAM<span className="brand-accent">BUSTER</span></span></Link><span>© {new Date().getFullYear()} JAM BUSTER. Move smarter.</span></footer>
   </>
 }
 
@@ -147,6 +148,7 @@ function Dashboard({ session, onAuth }) {
   if (!session) return <div className="simple-page"><div className="simple-card"><div className="step-icon"><ShieldCheck/></div><h2>Log in to continue</h2><p className="muted">Your JAM BUSTER dashboard is available after you sign in.</p><button className="button" onClick={() => onAuth('login')}>Log in <ArrowRight size={17}/></button></div></div>
   return <div className="dashboard-page section-wrap"><div className="dashboard-heading"><div><div className="eyebrow">YOUR JAM BUSTER ACCOUNT</div><h1>Welcome{profile?.full_name ? `, ${profile.full_name}` : ' back'}.</h1><p className="muted">Your account is ready. Rescue booking and provider workflows are coming next.</p></div><button className="button button-outline" onClick={signOut} disabled={signoutBusy}>{signoutBusy ? 'Signing out…' : 'Sign out'}</button></div>
     {loading ? <p>Loading your profile…</p> : <div className="dashboard-grid"><div className="dashboard-tile"><span className="tile-icon"><Users/></span><small>ACCOUNT ROLE</small><h3>{profile?.role || 'Customer'}</h3><p>{profile?.phone || 'Add your phone details to your profile.'}</p></div><div className="dashboard-tile"><span className="tile-icon"><MapPin/></span><small>RESCUE REQUESTS</small><h3>Coming next</h3><p>We are building the request and matching workflow.</p></div><div className="dashboard-tile"><span className="tile-icon"><CarFront/></span><small>TRIP TRACKING</small><h3>Coming next</h3><p>Track your motorcycle and car journeys together.</p></div></div>}
+    {profile && <ProviderVerification session={session} profile={profile}/>}
   </div>
 }
 
