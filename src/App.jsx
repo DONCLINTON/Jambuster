@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, NavLink, Route, Routes, useNavigate } from 'react-router-dom'
 import {
   ArrowRight, Bike, CarFront, Check, ChevronDown, CircleHelp, Clock3,
-  MapPin, Menu, Navigation, Route, ShieldCheck, Sparkles, Users, X, Zap
+  MapPin, Menu, Navigation, Route as RouteIcon, ShieldCheck, Sparkles, Users, X, Zap
 } from 'lucide-react'
 import { supabase, supabaseConfigured } from './lib/supabase'
 import MapGpsTest from './MapGpsTest'
@@ -120,7 +120,7 @@ function Landing({ onAuth }) {
         <div className="service-cards-v2">
           <article className="service-card-v2 service-driver"><div className="service-card-top"><span className="service-icon-v2"><CarFront size={25}/></span><span className="service-index">01 / DRIVER</span></div><h3>Hire a professional driver</h3><p>Need someone to drive your car? A verified professional comes to you, takes custody of your vehicle and drives it to your destination.</p><ul><li><Check size={15}/> Driver comes to your pickup</li><li><Check size={15}/> Your car goes to your destination</li><li><Check size={15}/> You arrange your own transport</li></ul><button className="service-link-v2" onClick={() => onAuth('signup')}>Request a driver <ArrowRight size={17}/></button></article>
           <article className="service-card-v2 service-boda"><div className="service-card-top"><span className="service-icon-v2"><Bike size={25}/></span><span className="service-index">02 / BODA</span></div><h3>Hail a boda</h3><p>Get a motorcycle ride when you need to move through the city. Request a rider and follow the trip from pickup to destination.</p><ul><li><Check size={15}/> Request pickup and destination</li><li><Check size={15}/> Get matched with an available rider</li><li><Check size={15}/> Follow your ride</li></ul><button className="service-link-v2" onClick={() => onAuth('signup')}>Book a boda <ArrowRight size={17}/></button></article>
-          <article className="service-card-v2 service-combined"><div className="service-card-top"><span className="service-icon-v2"><Route size={25}/></span><span className="service-index">03 / COMBINED</span></div><h3>Combine both services</h3><p>Need a driver for your car and a boda connection? Coordinate the services through one request, with each journey tracked separately.</p><ul><li><Check size={15}/> Coordinate driver and boda</li><li><Check size={15}/> Separate journeys, one booking</li><li><Check size={15}/> Clear progress for each service</li></ul><button className="service-link-v2" onClick={() => onAuth('signup')}>Start combined request <ArrowRight size={17}/></button></article>
+          <article className="service-card-v2 service-combined"><div className="service-card-top"><span className="service-icon-v2"><RouteIcon size={25}/></span><span className="service-index">03 / COMBINED</span></div><h3>Combine both services</h3><p>Need a driver for your car and a boda connection? Coordinate the services through one request, with each journey tracked separately.</p><ul><li><Check size={15}/> Coordinate driver and boda</li><li><Check size={15}/> Separate journeys, one booking</li><li><Check size={15}/> Clear progress for each service</li></ul><button className="service-link-v2" onClick={() => onAuth('signup')}>Start combined request <ArrowRight size={17}/></button></article>
         </div>
       </section>
 
