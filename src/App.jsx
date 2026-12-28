@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, NavLink, Route, Routes, useNavigate } from 'react-router-dom'
 import {
   ArrowRight, Bike, CarFront, Check, ChevronDown, CircleHelp, Clock3,
-  MapPin, Menu, ShieldCheck, Sparkles, Users, X, Zap
+  MapPin, Menu, Navigation, Route, ShieldCheck, Sparkles, Users, X, Zap
 } from 'lucide-react'
 import { supabase, supabaseConfigured } from './lib/supabase'
 import MapGpsTest from './MapGpsTest'
