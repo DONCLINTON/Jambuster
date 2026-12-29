@@ -152,7 +152,30 @@ function Dashboard({ session, onAuth }) {
     return () => { active = false }
   }, [session])
   async function signOut() { setSignoutBusy(true); await supabase.auth.signOut(); setSignoutBusy(false) }
-  if (!session) return <div className="simple-page"><div className="simple-card"><div className="step-icon"><ShieldCheck/></div><h2>Log in to continue</h2><p className="muted">Your JAM BUSTER dashboard is available after you sign in.</p><button className="button" onClick={() => onAuth('login')}>Log in <ArrowRight size={17}/></button></div></div>
+  if (!session) return <main className="signed-out-page">
+    <section className="signed-out-shell">
+      <div className="signed-out-kicker"><span className="signed-out-pulse"></span> JAM BUSTER ACCOUNT</div>
+      <div className="signed-out-card">
+        <div className="signed-out-icon"><ShieldCheck size={30}/></div>
+        <div className="eyebrow">YOU'RE SIGNED OUT</div>
+        <h1>Your next move<br/><span>starts here.</span></h1>
+        <p className="signed-out-lead">Your dashboard and bookings are protected. Log in to continue, or explore JAM BUSTER before you create an account.</p>
+        <div className="signed-out-actions">
+          <button className="button" onClick={() => onAuth('login')}>Log in to dashboard <ArrowRight size={17}/></button>
+          <button className="button button-outline signed-out-signup" onClick={() => onAuth('signup')}>Create an account</button>
+        </div>
+        <div className="signed-out-divider"><span>OR EXPLORE JAM BUSTER</span></div>
+        <nav className="signed-out-links" aria-label="Explore JAM BUSTER">
+          <Link to="/#services"><span className="signed-out-link-icon"><CarFront size={19}/></span><span><strong>Our services</strong><small>Driver, boda and combined</small></span><ArrowRight size={16}/></Link>
+          <Link to="/#how-it-works"><span className="signed-out-link-icon"><CircleHelp size={19}/></span><span><strong>How it works</strong><small>Understand the process</small></span><ArrowRight size={16}/></Link>
+          <Link to="/map-test"><span className="signed-out-link-icon"><MapPin size={19}/></span><span><strong>Map & GPS demo</strong><small>Explore the map experience</small></span><ArrowRight size={16}/></Link>
+          <Link to="/#safety"><span className="signed-out-link-icon"><ShieldCheck size={19}/></span><span><strong>Safety and verification</strong><small>Learn how providers are reviewed</small></span><ArrowRight size={16}/></Link>
+        </nav>
+        <p className="signed-out-foot">Need an account? You can register as a customer, boda rider or professional driver.</p>
+      </div>
+      <Link to="/" className="signed-out-home"><Zap size={15}/> Back to JAM BUSTER home</Link>
+    </section>
+  </main>
   return <div className="dashboard-page section-wrap"><div className="dashboard-heading"><div><div className="eyebrow">YOUR JAM BUSTER ACCOUNT</div><h1>Welcome{profile?.full_name ? `, ${profile.full_name}` : ' back'}.</h1><p className="muted">Your account is ready. Rescue booking and provider workflows are coming next.</p></div><button className="button button-outline" onClick={signOut} disabled={signoutBusy}>{signoutBusy ? 'Signing out…' : 'Sign out'}</button></div>
     {loading ? <p>Loading your profile…</p> : <div className="dashboard-grid"><div className="dashboard-tile"><span className="tile-icon"><Users/></span><small>ACCOUNT ROLE</small><h3>{profile?.role || 'Customer'}</h3><p>{profile?.phone || 'Add your phone details to your profile.'}</p></div><div className="dashboard-tile"><span className="tile-icon"><MapPin/></span><small>RESCUE REQUESTS</small><h3>Coming next</h3><p>We are building the request and matching workflow.</p></div><div className="dashboard-tile"><span className="tile-icon"><CarFront/></span><small>TRIP TRACKING</small><h3>Coming next</h3><p>Track your motorcycle and car journeys together.</p></div></div>}
     {profile && <ProviderVerification session={session} profile={profile}/>}
