@@ -10,6 +10,7 @@ import ProviderVerification from './ProviderVerification'
 import Book from './pages/Book'
 import Provider from './pages/Provider'
 import Trip from './pages/Trip'
+import LegalPage from './pages/LegalPage'
 
 function Header({ session, onAuth }) {
   const [menuOpen, setMenuOpen] = useState(false)
@@ -111,6 +112,13 @@ function BottomNav() {
 }
 
 function Landing({ onAuth, session }) {
+  useEffect(() => {
+    const nodes = document.querySelectorAll('.home-service,.how-v2-grid article,.trust-v2-list > div,.closing-v2-box')
+    if (!('IntersectionObserver' in window)) { nodes.forEach(n => n.classList.add('is-visible')); return }
+    const observer = new IntersectionObserver(entries => entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add('is-visible'); observer.unobserve(entry.target) } }), { threshold: 0.12 })
+    nodes.forEach(n => { n.classList.add('scroll-reveal'); observer.observe(n) })
+    return () => observer.disconnect()
+  }, [])
   return <>
     <main className="home-redesign">
       <section className="home-hero section-wrap" id="services">
@@ -136,7 +144,6 @@ function Landing({ onAuth, session }) {
 
       <section className="closing-v2 section-wrap"><div className="closing-v2-box"><div><div className="eyebrow">YOUR NEXT MOVE STARTS HERE</div><h2>Whatever the journey,<br/>there's a smarter way.</h2><p>Join JAM BUSTER and choose the service that fits your trip.</p></div>{session ? <Link className="button button-light" to="/book">Book now <ArrowRight size={18}/></Link> : <button className="button button-light" onClick={() => onAuth('signup')}>Get started <ArrowRight size={18}/></button>}</div></section>
     </main>
-    <footer className="footer"><Link to="/" className="brand"><span className="brand-mark"><Zap size={18} fill="currentColor"/></span><span>JAM<span className="brand-accent">BUSTER</span></span></Link><span>© {new Date().getFullYear()} JAM BUSTER. Move smarter.</span></footer>
   </>
 }
 
@@ -206,6 +213,9 @@ function ResetPassword() {
   return <main className="simple-page"><section className="auth-modal reset-card"><div className="eyebrow">ACCOUNT SECURITY</div><h2>Choose a new password</h2><p className="muted">Enter and confirm your new JAM BUSTER password.</p>{!done&&<form className="auth-form" onSubmit={submit}><label>New password<div className="password-field"><input type={show?'text':'password'} minLength="8" required value={password} onChange={e=>setPassword(e.target.value)} placeholder="At least 8 characters"/><button type="button" className="password-toggle" onClick={()=>setShow(v=>!v)} aria-label={show?'Hide password':'Show password'}>{show?<EyeOff size={18}/>:<Eye size={18}/>}</button></div></label><label>Confirm new password<input type={show?'text':'password'} minLength="8" required value={confirm} onChange={e=>setConfirm(e.target.value)} placeholder="Enter password again"/></label><button className="button button-full" disabled={busy}>{busy?'Updating…':'Update password'}</button></form>}{message&&<div className="form-message">{message}</div>}{done&&<Link className="button" to="/">Return to JAM BUSTER</Link>}</section></main>
 }
 
+
+function SiteFooter(){return <footer className="site-footer"><div className="site-footer-main"><div className="site-footer-brand"><Link to="/" className="brand"><span className="brand-mark"><Zap size={19} fill="currentColor"/></span><span>JAM<span className="brand-accent">BUSTER</span></span></Link><p>Move smarter. Professional drivers, boda rides and coordinated rescue services.</p></div><div className="site-footer-col"><h3>Company</h3><Link to="/#how-it-works">How it works</Link><Link to="/#safety">Safety and verification</Link><Link to="/#services">Our services</Link></div><div className="site-footer-col"><h3>Services</h3><Link to="/book?service=driver">Professional driver</Link><Link to="/book?service=boda">Boda ride</Link><Link to="/book?service=combined">Combined rescue</Link></div><div className="site-footer-col"><h3>Legal</h3><Link to="/legal/privacy">Privacy policy</Link><Link to="/legal/terms">User terms</Link><Link to="/legal/driver-terms">Driver terms</Link><Link to="/legal/driver-privacy">Driver privacy</Link></div></div><div className="site-footer-bottom"><span>© {new Date().getFullYear()} JAM BUSTER. All rights reserved.</span><span>Built for safer, smarter journeys in Uganda.</span></div></footer>}
+
 export default function App() {
   const [session, setSession] = useState(null)
   const [authMode, setAuthMode] = useState(null)
@@ -225,11 +235,13 @@ export default function App() {
       <Route path="/dashboard" element={<Dashboard session={session} onAuth={openAuth}/>}/>
       <Route path="/map-test" element={<MapGpsTest/>}/>
       <Route path="/reset-password" element={<ResetPassword/>}/>
+      <Route path="/legal/:slug" element={<LegalPage/>}/>
       <Route path="/book" element={session ? <Book/> : <Dashboard session={null} onAuth={openAuth}/>}/>
       <Route path="/provider" element={session ? <Provider session={session}/> : <Dashboard session={null} onAuth={openAuth}/>}/>
       <Route path="/trip/:id" element={session ? <Trip/> : <Dashboard session={null} onAuth={openAuth}/>}/>
       <Route path="*" element={<div className="simple-page"><div className="simple-card"><CircleHelp/><h2>Page not found</h2><Link className="text-link" to="/">Return home</Link></div></div>}/>
     </Routes>
+    <SiteFooter/>
     {session && <BottomNav/>}
     <AuthModal mode={authMode} onClose={() => setAuthMode(null)} onMode={setAuthMode}/>
   </div>
