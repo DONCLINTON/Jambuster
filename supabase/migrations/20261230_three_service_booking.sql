@@ -103,7 +103,7 @@ drop policy if exists jb_location_read on public.jb_locations;
 create policy jb_location_read on public.jb_locations for select to authenticated using(exists(select 1 from public.jb_legs l where l.id=leg_id and l.status in ('accepted','arrived','in_progress') and (l.provider_id=auth.uid() or public.jb_is_customer(l.request_id))));
 
 create or replace function public.jb_set_online(p_online boolean) returns void
-language plpgsql security definer set search_path=public as $$
+language plpgsql security definer set search_path=public as $fn$
 begin
  update public.jb_providers p set online=p_online
  where p.user_id=auth.uid() and p.approved
@@ -112,7 +112,7 @@ begin
    where v.user_id=p.user_id and v.status='approved' and v.permit_expiry>=current_date
  ));
  if not found then raise exception 'Your provider approval must be current and, for drivers, your permit must not be expired'; end if;
-end $;
+end $fn$;
 
 create or replace function public.jb_create_request(
  p_service text,p_pickup_label text,p_pickup_lat float8,p_pickup_lng float8,
