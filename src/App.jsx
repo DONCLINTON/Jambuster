@@ -7,6 +7,9 @@ import {
 import { supabase, supabaseConfigured } from './lib/supabase'
 import MapGpsTest from './MapGpsTest'
 import ProviderVerification from './ProviderVerification'
+import Book from './pages/Book'
+import Provider from './pages/Provider'
+import Trip from './pages/Trip'
 
 function Header({ session, onAuth }) {
   const [menuOpen, setMenuOpen] = useState(false)
@@ -176,8 +179,8 @@ function Dashboard({ session, onAuth }) {
       <Link to="/" className="signed-out-home"><Zap size={15}/> Back to JAM BUSTER home</Link>
     </section>
   </main>
-  return <div className="dashboard-page section-wrap"><div className="dashboard-heading"><div><div className="eyebrow">YOUR JAM BUSTER ACCOUNT</div><h1>Welcome{profile?.full_name ? `, ${profile.full_name}` : ' back'}.</h1><p className="muted">Your account is ready. Rescue booking and provider workflows are coming next.</p></div><button className="button button-outline" onClick={signOut} disabled={signoutBusy}>{signoutBusy ? 'Signing out…' : 'Sign out'}</button></div>
-    {loading ? <p>Loading your profile…</p> : <div className="dashboard-grid"><div className="dashboard-tile"><span className="tile-icon"><Users/></span><small>ACCOUNT ROLE</small><h3>{profile?.role || 'Customer'}</h3><p>{profile?.phone || 'Add your phone details to your profile.'}</p></div><div className="dashboard-tile"><span className="tile-icon"><MapPin/></span><small>RESCUE REQUESTS</small><h3>Coming next</h3><p>We are building the request and matching workflow.</p></div><div className="dashboard-tile"><span className="tile-icon"><CarFront/></span><small>TRIP TRACKING</small><h3>Coming next</h3><p>Track your motorcycle and car journeys together.</p></div></div>}
+  return <div className="dashboard-page section-wrap"><div className="dashboard-heading"><div><div className="eyebrow">YOUR JAM BUSTER ACCOUNT</div><h1>Welcome{profile?.full_name ? `, ${profile.full_name}` : ' back'}.</h1><p className="muted">Book a service, manage your provider work and follow your trips.</p></div><button className="button button-outline" onClick={signOut} disabled={signoutBusy}>{signoutBusy ? 'Signing out…' : 'Sign out'}</button></div>
+    {loading ? <p>Loading your profile…</p> : <div className="dashboard-grid"><div className="dashboard-tile"><span className="tile-icon"><Users/></span><small>ACCOUNT ROLE</small><h3>{profile?.role || 'Customer'}</h3><p>{profile?.phone || 'Add your phone details to your profile.'}</p></div><div className="dashboard-tile"><span className="tile-icon"><MapPin/></span><small>BOOK A SERVICE</small><h3>Ready when you are</h3><p>Choose a professional driver, boda ride or combined rescue.</p><Link className="button button-small" to="/book">Book now <ArrowRight size={14}/></Link></div><div className="dashboard-tile"><span className="tile-icon"><CarFront/></span><small>PROVIDER WORKSPACE</small><h3>Earn with JAM BUSTER</h3><p>Approved providers can go online and accept service requests.</p><Link className="button button-small button-outline" to="/provider">Open provider dashboard</Link></div></div>}
     {profile && <ProviderVerification session={session} profile={profile}/>}
   </div>
 }
@@ -200,6 +203,9 @@ export default function App() {
       <Route path="/" element={<Landing onAuth={openAuth}/>}/>
       <Route path="/dashboard" element={<Dashboard session={session} onAuth={openAuth}/>}/>
       <Route path="/map-test" element={<MapGpsTest/>}/>
+      <Route path="/book" element={session ? <Book/> : <Dashboard session={null} onAuth={openAuth}/>}/>
+      <Route path="/provider" element={session ? <Provider session={session}/> : <Dashboard session={null} onAuth={openAuth}/>}/>
+      <Route path="/trip/:id" element={session ? <Trip/> : <Dashboard session={null} onAuth={openAuth}/>}/>
       <Route path="*" element={<div className="simple-page"><div className="simple-card"><CircleHelp/><h2>Page not found</h2><Link className="text-link" to="/">Return home</Link></div></div>}/>
     </Routes>
     <AuthModal mode={authMode} onClose={() => setAuthMode(null)} onMode={setAuthMode}/>
