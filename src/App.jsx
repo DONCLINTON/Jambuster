@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, NavLink, Route, Routes, useNavigate } from 'react-router-dom'
 import {
   ArrowRight, Bike, CarFront, Check, ChevronDown, CircleHelp, Clock3,
-  MapPin, Menu, Navigation, Route as RouteIcon, ShieldCheck, Sparkles, Users, X, Zap
+  MapPin, Menu, Navigation, Route as RouteIcon, ShieldCheck, Sparkles, Users, X, Zap, Eye, EyeOff
 } from 'lucide-react'
 import { supabase, supabaseConfigured } from './lib/supabase'
 import MapGpsTest from './MapGpsTest'
@@ -29,6 +29,7 @@ function Header({ session, onAuth }) {
 function AuthModal({ mode, onClose, onMode }) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [fullName, setFullName] = useState('')
   const [phone, setPhone] = useState('')
   const [role, setRole] = useState('customer')
@@ -45,7 +46,11 @@ function AuthModal({ mode, onClose, onMode }) {
     }
     setBusy(true)
     try {
-      if (mode === 'signup') {
+      if (mode === 'reset') {
+        const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/reset-password` })
+        if (error) throw error
+        setMessage('Password reset link sent. Check your inbox and follow the instructions. You can close this window.')
+      } else if (mode === 'signup') {
         const { error } = await supabase.auth.signUp({
           email, password,
           options: { data: { full_name: fullName, phone, role } }
@@ -66,8 +71,8 @@ function AuthModal({ mode, onClose, onMode }) {
     <section className="auth-modal" onMouseDown={e => e.stopPropagation()}>
       <button className="modal-close" onClick={onClose} aria-label="Close"><X/></button>
       <div className="eyebrow">YOUR JOURNEY, REIMAGINED</div>
-      <h2>{mode === 'signup' ? 'Create your account' : 'Welcome back'}</h2>
-      <p className="muted">{mode === 'signup' ? 'Join JAM BUSTER and get moving.' : 'Log in to continue to JAM BUSTER.'}</p>
+      <h2>{mode === 'signup' ? 'Create your account' : mode === 'reset' ? 'Reset your password' : 'Welcome back'}</h2>
+      <p className="muted">{mode === 'signup' ? 'Join JAM BUSTER and get moving.' : mode === 'reset' ? 'Enter your email address and we will send you a secure reset link.' : 'Log in to continue to JAM BUSTER.'}</p>
       <form onSubmit={submit} className="auth-form">
         {mode === 'signup' && <>
           <label>Full name<input required value={fullName} onChange={e => setFullName(e.target.value)} placeholder="Your full name"/></label>
@@ -75,11 +80,11 @@ function AuthModal({ mode, onClose, onMode }) {
           <label>Account type<select value={role} onChange={e => setRole(e.target.value)}><option value="customer">Customer</option><option value="rider">Motorcycle rider</option><option value="car_driver">Professional car driver</option></select></label>
         </>}
         <label>Email address<input type="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com"/></label>
-        <label>Password<input type="password" required minLength="8" value={password} onChange={e => setPassword(e.target.value)} placeholder="At least 8 characters"/></label>
+        {mode !== 'reset' && <label>Password<div className="password-field"><input type={showPassword ? 'text' : 'password'} required minLength="8" value={password} onChange={e => setPassword(e.target.value)} placeholder="At least 8 characters"/><button type="button" className="password-toggle" onClick={() => setShowPassword(v => !v)} aria-label={showPassword ? 'Hide password' : 'Show password'} title={showPassword ? 'Hide password' : 'Show password'}>{showPassword ? <EyeOff size={18}/> : <Eye size={18}/>}</button></div></label>}
         {message && <div className="form-message">{message}</div>}
-        <button className="button button-full" disabled={busy}>{busy ? 'Please wait…' : mode === 'signup' ? 'Create account' : 'Log in'} <ArrowRight size={17}/></button>
+        <button className="button button-full" disabled={busy}>{busy ? 'Please wait…' : mode === 'signup' ? 'Create account' : mode === 'reset' ? 'Send reset link' : 'Log in'} <ArrowRight size={17}/></button>
       </form>
-      <p className="switch-auth">{mode === 'signup' ? 'Already have an account?' : "Don't have an account?"} <button onClick={() => onMode(mode === 'signup' ? 'login' : 'signup')}>{mode === 'signup' ? 'Log in' : 'Sign up'}</button></p>
+      {mode === 'login' && <p className="forgot-password"><button type="button" onClick={() => { setMessage(''); onMode('reset') }}>Forgot your password?</button></p>}<p className="switch-auth">{mode === 'signup' ? 'Already have an account?' : mode === 'reset' ? 'Remembered your password?' : "Don't have an account?"} <button onClick={() => { setMessage(''); onMode(mode === 'signup' || mode === 'reset' ? 'login' : 'signup') }}>{mode === 'signup' || mode === 'reset' ? 'Log in' : 'Sign up'}</button></p>
     </section>
   </div>
 }
@@ -194,6 +199,18 @@ function Dashboard({ session, onAuth }) {
   </div>
 }
 
+
+function ResetPassword() {
+  const [password,setPassword]=useState('')
+  const [confirm,setConfirm]=useState('')
+  const [show,setShow]=useState(false)
+  const [busy,setBusy]=useState(false)
+  const [message,setMessage]=useState('')
+  const [done,setDone]=useState(false)
+  async function submit(e){e.preventDefault();setMessage('');if(password.length<8){setMessage('Use at least 8 characters.');return}if(password!==confirm){setMessage('The passwords do not match.');return}setBusy(true);try{const {error}=await supabase.auth.updateUser({password});if(error)throw error;setDone(true);setMessage('Your password has been updated. You can now log in with your new password.')}catch(err){setMessage(err.message||'The reset link may have expired. Request a new one.')}finally{setBusy(false)}}
+  return <main className="simple-page"><section className="auth-modal reset-card"><div className="eyebrow">ACCOUNT SECURITY</div><h2>Choose a new password</h2><p className="muted">Enter and confirm your new JAM BUSTER password.</p>{!done&&<form className="auth-form" onSubmit={submit}><label>New password<div className="password-field"><input type={show?'text':'password'} minLength="8" required value={password} onChange={e=>setPassword(e.target.value)} placeholder="At least 8 characters"/><button type="button" className="password-toggle" onClick={()=>setShow(v=>!v)} aria-label={show?'Hide password':'Show password'}>{show?<EyeOff size={18}/>:<Eye size={18}/>}</button></div></label><label>Confirm new password<input type={show?'text':'password'} minLength="8" required value={confirm} onChange={e=>setConfirm(e.target.value)} placeholder="Enter password again"/></label><button className="button button-full" disabled={busy}>{busy?'Updating…':'Update password'}</button></form>}{message&&<div className="form-message">{message}</div>}{done&&<Link className="button" to="/">Return to JAM BUSTER</Link>}</section></main>
+}
+
 export default function App() {
   const [session, setSession] = useState(null)
   const [authMode, setAuthMode] = useState(null)
@@ -212,6 +229,7 @@ export default function App() {
       <Route path="/" element={<Landing onAuth={openAuth}/>}/>
       <Route path="/dashboard" element={<Dashboard session={session} onAuth={openAuth}/>}/>
       <Route path="/map-test" element={<MapGpsTest/>}/>
+      <Route path="/reset-password" element={<ResetPassword/>}/>
       <Route path="/book" element={session ? <Book/> : <Dashboard session={null} onAuth={openAuth}/>}/>
       <Route path="/provider" element={session ? <Provider session={session}/> : <Dashboard session={null} onAuth={openAuth}/>}/>
       <Route path="/trip/:id" element={session ? <Trip/> : <Dashboard session={null} onAuth={openAuth}/>}/>
