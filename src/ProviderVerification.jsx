@@ -83,6 +83,8 @@ export default function ProviderVerification({ session, profile }) {
       throw new Error('Please upload all required documents.')
     }
     if (file.size > 10 * 1024 * 1024) throw new Error('Each file must be 10 MB or smaller.')
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf']
+    if (!allowedTypes.includes(file.type)) throw new Error('Use a JPG, PNG, WebP or PDF file.')
     const extension = file.name.split('.').pop()?.toLowerCase() || 'jpg'
     const path = session.user.id + '/' + key + '-' + Date.now() + '.' + extension
     const { error: uploadError } = await supabase.storage.from(BUCKET).upload(path, file, { upsert: false, contentType: file.type || undefined })
@@ -122,6 +124,7 @@ export default function ProviderVerification({ session, profile }) {
       if (!payload.full_name || !payload.phone) throw new Error('Enter the full name and phone number.')
       if (providerType === 'rider' && (!payload.motorcycle_type || !payload.motorcycle_plate)) throw new Error('Enter the motorcycle type and registration number.')
       if (providerType === 'car_driver' && (!payload.permit_number || !payload.permit_class || !payload.permit_expiry)) throw new Error('Complete all driving permit details.')
+      if (providerType === 'car_driver' && payload.permit_expiry < new Date().toISOString().slice(0, 10)) throw new Error('Your driving permit appears to have expired. Please check the expiry date.')
       const { data, error: saveError } = await supabase.from('provider_verifications').upsert(payload, { onConflict: 'user_id' }).select().single()
       if (saveError) throw saveError
       setRecord(data)
@@ -151,7 +154,7 @@ export default function ProviderVerification({ session, profile }) {
       <div className="verification-facts">
         {item.provider_type === 'rider' ? <p>Motorcycle: {item.motorcycle_type} {item.motorcycle_model || ''} · {item.motorcycle_colour || 'Colour not supplied'} · {item.motorcycle_plate}</p> : <p>Permit: {item.permit_number} · Class {item.permit_class} · Expires {item.permit_expiry}</p>}
       </div>
-      <div className="verification-documents">{['id_front_path','id_back_path','selfie_path',...(item.provider_type === 'car_driver' ? ['permit_front_path','permit_back_path'] : [])].map(key => <a key={key} href={documentLinks[item.id + ':' + key]} target="_blank" rel="noreferrer">{key.replaceAll('_path','').replaceAll('_',' ')} ↗</a>)}</div>
+      <div className="verification-documents">{['id_front_path','id_back_path','selfie_path',...(item.provider_type === 'car_driver' ? ['permit_front_path','permit_back_path'] : [])].map(key => documentLinks[item.id + ':' + key] ? <a key={key} href={documentLinks[item.id + ':' + key]} target="_blank" rel="noreferrer">{key.replaceAll('_path','').replaceAll('_',' ')} ↗</a> : <span className="verification-document-missing" key={key}>{key.replaceAll('_path','').replaceAll('_',' ')} unavailable</span>)}</div>
       <div className="verification-actions"><button className="button" onClick={() => review(item.id,'approved')}>Approve</button><button className="button button-outline" onClick={() => review(item.id,'needs_update')}>Request update</button><button className="button button-danger" onClick={() => review(item.id,'rejected')}>Reject</button></div>
       {item.admin_notes && <p className="verification-note">Previous note: {item.admin_notes}</p>}
     </article>)}
@@ -161,8 +164,11 @@ export default function ProviderVerification({ session, profile }) {
     <div className="verification-heading"><div><div className="eyebrow">PROVIDER ONBOARDING</div><h2>Verification documents</h2><p>Submit your details for administrator review. You cannot receive bookings until approved.</p></div><span className={'verification-status ' + (record?.status || 'not-submitted')}>{record?.status?.replace('_',' ') || 'not submitted'}</span></div>
     {record?.admin_notes && <p className="verification-note">Administrator note: {record.admin_notes}</p>}
     {error && <p className="verification-error"><AlertCircle size={16}/>{error}</p>}
+    {record?.status === 'approved' && <p className="verification-success"><CheckCircle2 size={16}/> Your provider application has been approved. You do not need to submit these documents again.</p>}
+    {record?.status === 'rejected' && <p className="verification-error"><AlertCircle size={16}/> Your application was rejected. Contact JAM BUSTER support if you believe this decision needs review.</p>}
+    {record?.status === 'suspended' && <p className="verification-error"><AlertCircle size={16}/> Your provider access is currently suspended. Contact JAM BUSTER support for assistance.</p>}
     {message && <p className="verification-success"><CheckCircle2 size={16}/>{message}</p>}
-    <form className="verification-form" onSubmit={submit}>
+    {(!record || ['pending','needs_update'].includes(record.status)) && <form className="verification-form" onSubmit={submit}>
       <Field label="Full name as shown on your ID"><input required value={values.full_name || ''} onChange={e => set('full_name',e.target.value)}/></Field>
       <Field label="Phone number"><input required value={values.phone || ''} onChange={e => set('phone',e.target.value)}/></Field>
       <div className="verification-subheading"><FileCheck2 size={17}/> Identity documents</div>
@@ -184,7 +190,7 @@ export default function ProviderVerification({ session, profile }) {
         <FileField label="Driving permit front" name="permit_front" onChange={setFile} required={!record?.permit_front_path}/>
         <FileField label="Driving permit back" name="permit_back" onChange={setFile} required={!record?.permit_back_path}/>
       </>}
-      <button className="button" disabled={busy}>{busy ? 'Submitting…' : 'Submit for verification'}</button>
-    </form>
+      <button className="button" disabled={busy}>{busy ? 'Submitting…' : record?.status === 'needs_update' ? 'Resubmit updated documents' : 'Submit for verification'}</button>
+    </form>}
   </section>
 }
