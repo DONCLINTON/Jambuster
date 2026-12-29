@@ -155,6 +155,7 @@ function Dashboard({ session, onAuth }) {
     }
     load()
     async function loadTrips() {
+      if (!session || !supabase) { if (active) setTripsLoaded(true); return }
       const { data } = await supabase.from('jb_requests').select('id, service, pickup_label, dest_label, created_at, jb_legs(status, fare_ugx)').eq('customer_id', session.user.id).order('created_at', { ascending: false }).limit(8)
       if (active) { setRecentTrips(data || []); setTripsLoaded(true) }
     }
