@@ -144,6 +144,8 @@ function Dashboard({ session, onAuth }) {
   const [profile, setProfile] = useState(null)
   const [loading, setLoading] = useState(true)
   const [signoutBusy, setSignoutBusy] = useState(false)
+  const [recentTrips, setRecentTrips] = useState([])
+  const [tripsLoaded, setTripsLoaded] = useState(false)
   useEffect(() => {
     let active = true
     async function load() {
@@ -152,6 +154,11 @@ function Dashboard({ session, onAuth }) {
       if (active) { setProfile(data); setLoading(false) }
     }
     load()
+    async function loadTrips() {
+      const { data } = await supabase.from('jb_requests').select('id, service, pickup_label, dest_label, created_at, jb_legs(status, fare_ugx)').eq('customer_id', session.user.id).order('created_at', { ascending: false }).limit(8)
+      if (active) { setRecentTrips(data || []); setTripsLoaded(true) }
+    }
+    loadTrips()
     return () => { active = false }
   }, [session])
   async function signOut() { setSignoutBusy(true); await supabase.auth.signOut(); setSignoutBusy(false) }
@@ -181,7 +188,8 @@ function Dashboard({ session, onAuth }) {
   </main>
   return <div className="dashboard-page section-wrap"><div className="dashboard-heading"><div><div className="eyebrow">YOUR JAM BUSTER ACCOUNT</div><h1>Welcome{profile?.full_name ? `, ${profile.full_name}` : ' back'}.</h1><p className="muted">Book a service, manage your provider work and follow your trips.</p></div><button className="button button-outline" onClick={signOut} disabled={signoutBusy}>{signoutBusy ? 'Signing out…' : 'Sign out'}</button></div>
     {loading ? <p>Loading your profile…</p> : <div className="dashboard-grid"><div className="dashboard-tile"><span className="tile-icon"><Users/></span><small>ACCOUNT ROLE</small><h3>{profile?.role || 'Customer'}</h3><p>{profile?.phone || 'Add your phone details to your profile.'}</p></div><div className="dashboard-tile"><span className="tile-icon"><MapPin/></span><small>BOOK A SERVICE</small><h3>Ready when you are</h3><p>Choose a professional driver, boda ride or combined rescue.</p><Link className="button button-small" to="/book">Book now <ArrowRight size={14}/></Link></div><div className="dashboard-tile"><span className="tile-icon"><CarFront/></span><small>PROVIDER WORKSPACE</small><h3>Earn with JAM BUSTER</h3><p>Approved providers can go online and accept service requests.</p><Link className="button button-small button-outline" to="/provider">Open provider dashboard</Link></div></div>}
-    {profile && <ProviderVerification session={session} profile={profile}/>}
+    {tripsLoaded && <section className="dashboard-history"><div className="between"><h2>Recent trips</h2><Link className="text-link" to="/book">New booking <ArrowRight size={15}/></Link></div>{!recentTrips.length ? <p className="muted">Your bookings will appear here.</p> : recentTrips.map(t => <Link className="dashboard-trip-row" to={'/trip/'+t.id} key={t.id}><span><strong>{({driver:'Professional driver',boda:'Boda ride',combined:'Combined rescue'})[t.service]}</strong><small>{t.pickup_label} → {t.dest_label}</small><small>{new Date(t.created_at).toLocaleString()}</small></span><span className="dashboard-trip-arrow"><ArrowRight size={17}/></span></Link>)}</section>}
+    {profile && <ProviderVerification session={session} profile={profile}/>
   </div>
 }
 
