@@ -105,9 +105,14 @@ create policy jb_location_read on public.jb_locations for select to authenticate
 create or replace function public.jb_set_online(p_online boolean) returns void
 language plpgsql security definer set search_path=public as $$
 begin
- update public.jb_providers set online=p_online where user_id=auth.uid() and approved;
- if not found then raise exception 'Your provider verification must be approved first'; end if;
-end $$;
+ update public.jb_providers p set online=p_online
+ where p.user_id=auth.uid() and p.approved
+ and (p.kind<>'driver' or exists(
+   select 1 from public.provider_verifications v
+   where v.user_id=p.user_id and v.status='approved' and v.permit_expiry>=current_date
+ ));
+ if not found then raise exception 'Your provider approval must be current and, for drivers, your permit must not be expired'; end if;
+end $;
 
 create or replace function public.jb_create_request(
  p_service text,p_pickup_label text,p_pickup_lat float8,p_pickup_lng float8,
