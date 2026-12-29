@@ -116,6 +116,7 @@ create or replace function public.jb_create_request(
 declare v_id uuid; v_km numeric; v_count int; r record; v_leg uuid;
 begin
  if auth.uid() is null then raise exception 'Please log in'; end if;
+ if coalesce(trim(p_pickup_label),'')='' or coalesce(trim(p_dest_label),'')='' then raise exception 'Enter pickup and destination details'; end if;
  if p_service not in ('driver','boda','combined') then raise exception 'Unknown service'; end if;
  if not coalesce(p_pickup_lat between -1.6 and 4.3 and p_dest_lat between -1.6 and 4.3 and p_pickup_lng between 29.5 and 35.1 and p_dest_lng between 29.5 and 35.1,false) then raise exception 'Pickup and destination must be in Uganda'; end if;
  if p_service<>'boda' and coalesce(trim(p_vehicle),'')='' then raise exception 'Enter your car and number plate'; end if;
@@ -140,7 +141,8 @@ returns table(leg_id uuid,kind text,service text,pickup_label text,dest_label te
 language sql stable security definer set search_path=public as $$
  select l.id,l.kind,q.service,q.pickup_label,q.dest_label,round(q.pickup_lat::numeric,5)::float8,round(q.pickup_lng::numeric,5)::float8,q.distance_km,l.fare_ugx,q.created_at
  from public.jb_legs l join public.jb_requests q on q.id=l.request_id join public.jb_providers p on p.user_id=auth.uid() and p.approved and p.online and p.kind=l.kind
- where l.status='open' and q.customer_id<>auth.uid() and q.created_at>now()-interval '30 minutes' order by q.created_at limit 30
+ where (l.kind<>'driver' or exists(select 1 from public.provider_verifications v where v.user_id=p.user_id and v.status='approved' and v.permit_expiry>=current_date))
+ and l.status='open' and q.customer_id<>auth.uid() and q.created_at>now()-interval '30 minutes' order by q.created_at limit 30
 $$;
 create or replace function public.jb_accept(p_leg uuid) returns void
 language plpgsql security definer set search_path=public as $$
@@ -148,7 +150,8 @@ begin
  update public.jb_legs l set provider_id=auth.uid(),status='accepted',accepted_at=now()
  from public.jb_requests q,public.jb_providers p
  where l.id=p_leg and l.status='open' and q.id=l.request_id and q.customer_id<>auth.uid()
- and q.created_at>now()-interval '30 minutes' and p.user_id=auth.uid() and p.approved and p.online and p.kind=l.kind;
+ and q.created_at>now()-interval '30 minutes' and p.user_id=auth.uid() and p.approved and p.online and p.kind=l.kind
+ and (l.kind<>'driver' or exists(select 1 from public.provider_verifications v where v.user_id=p.user_id and v.status='approved' and v.permit_expiry>=current_date));
  if not found then raise exception 'This request is no longer available'; end if;
 exception when unique_violation then raise exception 'Finish your current job first';
 end $$;
@@ -194,6 +197,7 @@ end $$;
 create or replace function public.jb_send_location(p_leg uuid,p_lat float8,p_lng float8,p_accuracy float8) returns void
 language plpgsql security definer set search_path=public as $$
 begin
+ if p_lat not between -1.6 and 4.3 or p_lng not between 29.5 and 35.1 then raise exception 'Location is outside the supported service area'; end if;
  if not exists(select 1 from public.jb_legs where id=p_leg and provider_id=auth.uid() and status in ('accepted','arrived','in_progress')) then raise exception 'No active job'; end if;
  insert into public.jb_locations(leg_id,lat,lng,accuracy) values(p_leg,p_lat,p_lng,p_accuracy)
  on conflict(leg_id) do update set lat=excluded.lat,lng=excluded.lng,accuracy=excluded.accuracy,updated_at=now();
